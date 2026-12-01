@@ -27,8 +27,13 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:30px 0 10px}
 .kpi b{display:block;font-size:22px}.kpi span{color:var(--mute);font-size:12.5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
 .card h3{font-size:15px;margin:0 0 2px}.card p{margin:0 0 10px;color:var(--mute);font-size:12.5px}
-.cv{position:relative;height:460px}
-@media(max-width:600px){.cv{height:380px}}
+.scroll{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line);padding-top:8px}
+.cv{position:relative;height:640px;min-width:100%}
+@media(max-width:600px){.cv{height:480px}}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 4px}
+.lg button{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:2px 4px;border-radius:4px}
+.lg button:hover{background:var(--head)}.lg button.off{opacity:.35;text-decoration:line-through}
+.lg i{display:inline-block;width:26px;height:0;border-top:3px solid}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -52,12 +57,13 @@ tr.part td.g::after{content:" *";color:var(--m-10)}
   </details>
   <div class="controls">
     <div class="grp"><span>Year (select one or more)</span><div class="seg yrs" id="yrs"></div></div>
+    <div class="grp" id="smg"><span>Weekly lines</span><div class="seg"><button id="sm1" aria-pressed="true">4-week average</button><button id="sm0" aria-pressed="false">Raw weekly</button></div></div>
     <div class="grp"><span>Group by</span><div class="seg"><button id="tw" aria-pressed="true">Go-live week</button><button id="tm" aria-pressed="false">Month</button></div></div>
   </div>
   <div class="kpis" id="kpis"></div>
 
-  <div class="card"><h3>Early graduates who became hits: added vs handed over</h3><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="cv"><canvas id="c1"></canvas></div></div>
-  <div class="card"><h3>When early graduates became hits: weeks from go-live to first hit</h3><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="cv"><canvas id="c2"></canvas></div></div>
+  <div class="card"><h3>Early graduates who became hits: added vs handed over</h3><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div>
+  <div class="card"><h3>When early graduates became hits: weeks from go-live to first hit</h3><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div>
 
   <h2 id="th"></h2>
   <div class="tw"><table id="tbl"></table></div>
@@ -69,7 +75,7 @@ const $=id=>document.getElementById(id);
 const pct=(n,d)=>d?n/d:null, fmt=v=>v==null?'—':(v*100).toFixed(1)+'%';
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DASH={0:[],1:[7,4],2:[2,3]};           // line style per selected year (first selected = solid)
-let D,view='week',sel=[],charts=[],mets=['b0','b1','b2','b3','b4','life'];
+let D,view='week',smooth=true,sel=[],charts=[],mets=['b0','b1','b2','b3','b4','life'];
 // Non-overlapping buckets of "weeks from go-live to first hit". lo/hi are cumulative windows from data.json; hi=null means "after lo".
 const BUCKETS=[{k:'b0',name:'0–3 wks',lo:null,hi:3,col:'--m-3'},{k:'b1',name:'4–5 wks',lo:3,hi:5,col:'--m-5'},{k:'b2',name:'6–7 wks',lo:5,hi:7,col:'--m-7'},
   {k:'b3',name:'8–10 wks',lo:7,hi:10,col:'--m-10'},{k:'b4',name:'11+ wks',lo:10,hi:null,col:'--m-12'}];
@@ -90,15 +96,23 @@ function rows(y){
   const build=(label,k,ws)=>{
     const open=ws.some(w=>!earlyClosed(y,w.week));
     const grads=ws.reduce((t,w)=>t+w.grads,0),added=ws.reduce((t,w)=>t+w.added,0),handed=ws.reduce((t,w)=>t+w.handed,0);
-    const r={k,label,grads,added,handed,partial:open,n:{life:added},p:{added:pct(added,grads),handed:pct(handed,grads),life:pct(added,grads)}};
+    const r={k,label,grads,added,handed,partial:open,n:{life:added},d:{added:grads,handed:grads,life:grads},p:{added:pct(added,grads),handed:pct(handed,grads),life:pct(added,grads)}};
     for(const b of BUCKETS){ // only weeks whose window for this bucket has closed
       const m=ws.filter(w=>bmature(w,b)),g=m.reduce((t,w)=>t+w.grads,0);
-      r.n[b.k]=m.reduce((t,w)=>t+bcount(w,b),0);r.p[b.k]=g?r.n[b.k]/g:null;
+      r.n[b.k]=m.reduce((t,w)=>t+bcount(w,b),0);r.d[b.k]=g;r.p[b.k]=g?r.n[b.k]/g:null;
     }
+    r.num={...r.n,added,handed};
     return r;
   };
-  if(W) return Y.weeks.map(w=>build('W'+w.week,w.week,[w]));
-  return Y.months.map(m=>build(m.label,m.month,Y.weeks.filter(w=>w.month===m.month)));
+  if(W){ // trailing 4-week average = sum of counts / sum of cohorts over the last 4 go-live weeks (only weeks where the figure is mature)
+    const arr=Y.weeks.map(w=>build('W'+w.week,w.week,[w]));
+    arr.forEach((r,i)=>{r.pr={};for(const key of Object.keys(r.p)){
+      if(r.p[key]==null){r.pr[key]=null;continue}
+      let nn=0,dd=0;for(let j=Math.max(0,i-3);j<=i;j++){const q=arr[j];if(q.p[key]!=null){nn+=q.num[key];dd+=q.d[key]}}
+      r.pr[key]=dd?nn/dd:null}});
+    return arr;
+  }
+  return Y.months.map(m=>{const r=build(m.label,m.month,Y.weeks.filter(w=>w.month===m.month));r.pr=r.p;return r});
 }
 function draw(){
   const W=view==='week';
@@ -128,20 +142,32 @@ function draw(){
 
   // charts
   charts.forEach(c=>c.destroy());
+  const sm=smooth&&W;
+  $('smg').style.display=W?'':'none';
+  $('sm1').setAttribute('aria-pressed',smooth);$('sm0').setAttribute('aria-pressed',!smooth);
   const labels=W?Array.from({length:Math.max(...yrs.map(y=>Math.max(...data[y].map(r=>r.k))))},(_,i)=>'W'+(i+1)):['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const mk=(id,metrics)=>{
+  const latest=Object.keys(D.years).sort().pop();
+  const mk=(id,lg,metrics)=>{
+    // wide, horizontally scrollable canvas: ~58px per go-live week
+    const wrap=$(id).parentElement;wrap.style.width=W?Math.max(wrap.parentElement.clientWidth,labels.length*58)+'px':'';
     const sets=[];
     yrs.forEach((y,yi)=>metrics.forEach(([name,key,col])=>{
-      const arr=labels.map(()=>null);data[y].forEach(r=>{arr[r.k-1]=r.p[key]});
-      sets.push({label:multi?y+' · '+name:name,data:arr,borderColor:css(col),backgroundColor:css(col),borderWidth:2.2,borderDash:y===Object.keys(D.years).sort().pop()?[]:[2,4],borderCapStyle:'round',pointRadius:W?0:4,pointHoverRadius:5,tension:0,spanGaps:false});
+      const arr=labels.map(()=>null);data[y].forEach(r=>{arr[r.k-1]=(sm?r.pr:r.p)[key]});
+      sets.push({label:multi?y+' · '+name:name,data:arr,borderColor:css(col),backgroundColor:css(col),borderWidth:2.6,borderDash:y===latest?[]:[2,5],borderCapStyle:'round',
+        pointRadius:W?(sm?0:3):4,pointHoverRadius:6,tension:sm?0.35:0,cubicInterpolationMode:sm?'monotone':'default',spanGaps:false});
     }));
-    return new Chart($(id),{type:'line',data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-      scales:{y:{min:0,ticks:{callback:v=>(v*100).toFixed(0)+'%',color:css('--mute')},grid:{color:css('--line')},title:{display:true,text:'% of early graduates',color:css('--mute')}},
-              x:{ticks:{color:css('--mute'),maxRotation:0,autoSkip:true},grid:{display:false},title:{display:true,text:'Go-live '+(W?'week':'month'),color:css('--mute')}}},
-      plugins:{legend:{position:'bottom',labels:{color:css('--ink'),usePointStyle:false,boxWidth:26}},tooltip:{itemSort:(a,b)=>b.parsed.y-a.parsed.y,callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
+    const ch=new Chart($(id),{type:'line',data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      scales:{y:{min:0,ticks:{callback:v=>(v*100).toFixed(0)+'%',color:css('--mute')},grid:{color:css('--line')},title:{display:true,text:'% of early graduates'+(sm?' (4-week average)':''),color:css('--mute')}},
+              x:{ticks:{color:css('--mute'),maxRotation:0,autoSkip:false},grid:{color:css('--line'),display:W},title:{display:true,text:'Go-live '+(W?'week':'month'),color:css('--mute')}}},
+      plugins:{legend:{display:false},tooltip:{itemSort:(a,b)=>b.parsed.y-a.parsed.y,callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
+    // legend lives outside the scrolling area so it stays visible
+    const box=$(lg);box.innerHTML='';
+    sets.forEach((d,i)=>{const b=document.createElement('button');b.innerHTML=`<i style="border-top-color:${d.borderColor};border-top-style:${d.borderDash.length?'dotted':'solid'}"></i>${d.label}`;
+      b.onclick=()=>{ch.setDatasetVisibility(i,!ch.isDatasetVisible(i));b.classList.toggle('off',!ch.isDatasetVisible(i));ch.update()};box.appendChild(b)});
+    return ch;
   };
-  charts=[mk('c1',[['% became hits (added)','added','--m-added'],['% handed over','handed','--m-handed']]),
-          mk('c2',METS.filter(m=>mets.includes(m[0])).map(([k,n,c])=>[n,k,c]))];
+  charts=[mk('c1','lg1',[['% became hits (added)','added','--m-added'],['% handed over','handed','--m-handed']]),
+          mk('c2','lg2',METS.filter(m=>mets.includes(m[0])).map(([k,n,c])=>[n,k,c]))];
 }
 fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
   D=d;const years=Object.keys(D.years).sort();
@@ -153,6 +179,7 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
     try{localStorage.setItem('sel',JSON.stringify(sel))}catch{};draw()};
   $('mets').innerHTML=METS.map(([k,n])=>`<button data-m="${k}" aria-pressed="true">${n}</button>`).join('');
   $('mets').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;if(mets.includes(m)){if(mets.length>1)mets=mets.filter(v=>v!==m)}else mets.push(m);draw()};
+  $('sm1').onclick=()=>{smooth=true;draw()};$('sm0').onclick=()=>{smooth=false;draw()};
   $('tw').onclick=()=>{view='week';draw()};$('tm').onclick=()=>{view='month';draw()};
   draw();
 }).catch(e=>{$('sub').textContent='Could not load data.json: '+e});
