@@ -28,8 +28,9 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:30px 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
 .card h3{font-size:15px;margin:0 0 2px}.card p{margin:0 0 10px;color:var(--mute);font-size:12.5px}
 .scroll{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line);padding-top:8px}
-.cv{position:relative;height:640px;min-width:100%}
-@media(max-width:600px){.cv{height:480px}}
+.cv{position:relative;height:460px;min-width:100%}
+@media(max-width:600px){.cv{height:380px}}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.ch .seg button{padding:5px 12px;font-size:13px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 4px}
 .lg button{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:2px 4px;border-radius:4px}
 .lg button:hover{background:var(--head)}.lg button.off{opacity:.35;text-decoration:line-through}
@@ -57,13 +58,12 @@ tr.part td.g::after{content:" *";color:var(--m-10)}
   </details>
   <div class="controls">
     <div class="grp"><span>Year (select one or more)</span><div class="seg yrs" id="yrs"></div></div>
-    <div class="grp" id="smg"><span>Weekly lines</span><div class="seg"><button id="sm1" aria-pressed="true">4-week average</button><button id="sm0" aria-pressed="false">Raw weekly</button></div></div>
     <div class="grp"><span>Group by</span><div class="seg"><button id="tw" aria-pressed="true">Go-live week</button><button id="tm" aria-pressed="false">Month</button></div></div>
   </div>
   <div class="kpis" id="kpis"></div>
 
-  <div class="card"><h3>Early graduates who became hits: added vs handed over</h3><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div>
-  <div class="card"><h3>When early graduates became hits: weeks from go-live to first hit</h3><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div>
+  <div class="card"><div class="ch"><h3>Early graduates who became hits: added vs handed over</h3><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div>
+  <div class="card"><div class="ch"><h3>When early graduates became hits: weeks from go-live to first hit</h3><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div>
 
   <h2 id="th"></h2>
   <div class="tw"><table id="tbl"></table></div>
@@ -75,7 +75,7 @@ const $=id=>document.getElementById(id);
 const pct=(n,d)=>d?n/d:null, fmt=v=>v==null?'—':(v*100).toFixed(1)+'%';
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DASH={0:[],1:[7,4],2:[2,3]};           // line style per selected year (first selected = solid)
-let D,view='week',smooth=true,sel=[],charts=[],mets=['b0','b1','b2','b3','b4','life'];
+let D,view='week',smooth=false,sel=[],charts=[],mets=['b0','b1','b2','b3','b4','life'];
 // Non-overlapping buckets of "weeks from go-live to first hit". lo/hi are cumulative windows from data.json; hi=null means "after lo".
 const BUCKETS=[{k:'b0',name:'0–3 wks',lo:null,hi:3,col:'--m-3'},{k:'b1',name:'4–5 wks',lo:3,hi:5,col:'--m-5'},{k:'b2',name:'6–7 wks',lo:5,hi:7,col:'--m-7'},
   {k:'b3',name:'8–10 wks',lo:7,hi:10,col:'--m-10'},{k:'b4',name:'11+ wks',lo:10,hi:null,col:'--m-12'}];
@@ -143,13 +143,13 @@ function draw(){
   // charts
   charts.forEach(c=>c.destroy());
   const sm=smooth&&W;
-  $('smg').style.display=W?'':'none';
-  $('sm1').setAttribute('aria-pressed',smooth);$('sm0').setAttribute('aria-pressed',!smooth);
+  document.querySelectorAll('.smg').forEach(g=>g.style.display=W?'':'none');
+  document.querySelectorAll('.smb').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='1')===smooth));
   const labels=W?Array.from({length:Math.max(...yrs.map(y=>Math.max(...data[y].map(r=>r.k))))},(_,i)=>'W'+(i+1)):['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const latest=Object.keys(D.years).sort().pop();
   const mk=(id,lg,metrics)=>{
-    // wide, horizontally scrollable canvas: ~58px per go-live week
-    const wrap=$(id).parentElement;wrap.style.width=W?Math.max(wrap.parentElement.clientWidth,labels.length*58)+'px':'';
+    // weekly view: canvas is ~1.43x the visible width, so about 70% of the weeks are in view and the rest scrolls
+    const wrap=$(id).parentElement;wrap.style.width=W?Math.round(wrap.parentElement.clientWidth/0.7)+'px':'';
     const sets=[];
     yrs.forEach((y,yi)=>metrics.forEach(([name,key,col])=>{
       const arr=labels.map(()=>null);data[y].forEach(r=>{arr[r.k-1]=(sm?r.pr:r.p)[key]});
@@ -179,7 +179,7 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
     try{localStorage.setItem('sel',JSON.stringify(sel))}catch{};draw()};
   $('mets').innerHTML=METS.map(([k,n])=>`<button data-m="${k}" aria-pressed="true">${n}</button>`).join('');
   $('mets').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;if(mets.includes(m)){if(mets.length>1)mets=mets.filter(v=>v!==m)}else mets.push(m);draw()};
-  $('sm1').onclick=()=>{smooth=true;draw()};$('sm0').onclick=()=>{smooth=false;draw()};
+  document.querySelectorAll('.smb').forEach(b=>b.onclick=()=>{smooth=b.dataset.s==='1';draw()});
   $('tw').onclick=()=>{view='week';draw()};$('tm').onclick=()=>{view='month';draw()};
   draw();
 }).catch(e=>{$('sub').textContent='Could not load data.json: '+e});
