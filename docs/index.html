@@ -31,7 +31,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:30px 0 10px}
 .scroll{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line);padding-top:8px}
 .cv{position:relative;height:460px;min-width:100%}
 @media(max-width:600px){.cv{height:380px}}
-.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.ch .seg button{padding:5px 12px;font-size:13px}
+.ch .grp{gap:12px;flex-wrap:wrap}.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.ch .seg button{padding:5px 12px;font-size:13px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 4px}
 .lg button{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:2px 4px;border-radius:4px}
 .lg button:hover{background:var(--head)}.lg button.off{opacity:.35;text-decoration:line-through}
@@ -58,15 +58,14 @@ tr.part td.g::after{content:" *";color:var(--m-10)}
     <p><b>Hit added</b> — an early graduate who appears in the HIT 1 Handover sheet (each seller counted once). <b>Handed over</b> — an early graduate with at least one sheet row marked Handover Status TRUE.</p>
   </details>
   <div class="controls">
-    <div class="grp"><span>Year (select one or more)</span><div class="seg yrs" id="yrs"></div></div>
     <div class="grp"><span>Group by</span><div class="seg"><button id="tw" aria-pressed="true">Go-live week</button><button id="tm" aria-pressed="false">Month</button></div></div>
   </div>
   <div class="kpis" id="kpis"></div>
 
-  <div class="card"><div class="ch"><h3>Early graduates who became hits: added vs handed over</h3><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="sw"><canvas class="ov" id="o1"></canvas><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div></div>
-  <div class="card"><div class="ch"><h3>When early graduates became hits: weeks from go-live to first hit</h3><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="sw"><canvas class="ov" id="o2"></canvas><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div></div>
+  <div class="card"><div class="ch"><h3>Early graduates who became hits: added vs handed over</h3><div class="grp"><div class="seg yrs ysel"></div><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div></div><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="sw"><canvas class="ov" id="o1"></canvas><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div></div>
+  <div class="card"><div class="ch"><h3>When early graduates became hits: weeks from go-live to first hit</h3><div class="grp"><div class="seg yrs ysel"></div><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div></div><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="sw"><canvas class="ov" id="o2"></canvas><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div></div>
 
-  <h2 id="th"></h2>
+  <div class="ch" style="margin-top:30px"><h2 id="th" style="margin:0"></h2><div class="seg yrs ysel"></div></div><div style="height:10px"></div>
   <div class="tw"><table id="tbl"></table></div>
   <p class="note" id="note"></p>
 </main>
@@ -118,7 +117,7 @@ function rows(y){
 function draw(){
   const W=view==='week';
   $('tw').setAttribute('aria-pressed',W);$('tm').setAttribute('aria-pressed',!W);
-  document.querySelectorAll('#yrs button').forEach(b=>b.setAttribute('aria-pressed',sel.includes(b.dataset.y)));
+  document.querySelectorAll('.ysel button').forEach(b=>b.setAttribute('aria-pressed',sel.includes(b.dataset.y)));
   document.querySelectorAll('#mets button').forEach(b=>b.setAttribute('aria-pressed',mets.includes(b.dataset.m)));
   const multi=sel.length>1, yrs=[...sel].sort(), data=Object.fromEntries(yrs.map(y=>[y,rows(y)]));
 
@@ -178,10 +177,10 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
   D=d;const years=Object.keys(D.years).sort();
   sel=sel.filter(y=>years.includes(y));if(!sel.length)sel=[years[years.length-1]];
   $('sub').textContent='Go-live cohorts · refreshed '+new Date(D.generatedAt).toUTCString().replace(' GMT',' UTC')+' · hit data through '+D.maxHit.year+' week '+D.maxHit.week;
-  $('yrs').innerHTML=years.map(y=>`<button data-y="${y}" aria-pressed="false">${y}</button>`).join('');
-  $('yrs').onclick=e=>{const y=e.target.dataset?.y;if(!y)return;
+  document.querySelectorAll('.ysel').forEach(g=>g.innerHTML=years.map(y=>`<button data-y="${y}" aria-pressed="false">${y}</button>`).join(''));
+  document.querySelectorAll('.ysel').forEach(g=>g.onclick=e=>{const y=e.target.dataset?.y;if(!y)return;
     if(sel.includes(y)){if(sel.length>1)sel=sel.filter(v=>v!==y)}else sel.push(y);
-    try{localStorage.setItem('sel',JSON.stringify(sel))}catch{};draw()};
+    try{localStorage.setItem('sel',JSON.stringify(sel))}catch{};draw()});
   $('mets').innerHTML=METS.map(([k,n])=>`<button data-m="${k}" aria-pressed="true">${n}</button>`).join('');
   $('mets').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;if(mets.includes(m)){if(mets.length>1)mets=mets.filter(v=>v!==m)}else mets.push(m);draw()};
   document.querySelectorAll('.smb').forEach(b=>b.onclick=()=>{smooth=b.dataset.s==='1';draw()});
