@@ -7,8 +7,8 @@ const need = (k) => { const v = process.env[k]; if (!v) throw new Error(`Missing
 // Public Metabase question (seller-level early grads, see sql/early_grads_sellers.sql) - no API key needed
 const METABASE_CSV_URL = process.env.METABASE_CSV_URL || 'https://metabase.kaip.in/api/public/card/728c91c1-8d8e-4139-96a5-e4da418ada1b/query/csv';
 const SA = JSON.parse(need('GOOGLE_SERVICE_ACCOUNT_JSON'));
-const SHEET_ID = process.env.SHEET_ID || '198xsGns4LC-80BqAoOdv_Aup29udacaam8WB7jOZalA';
-const SHEET_RANGE = process.env.SHEET_RANGE || "'HIT 1 Handover'!A:J";
+const SHEET_ID = process.env.SHEET_ID || '1ivy104uSHyDQ4p_caQEHr9DfUh7aZgtbDaudLP0hzYE';
+const SHEET_RANGE = process.env.SHEET_RANGE || "Sheet1!A:J";
 const YEAR = Number(process.env.YEAR || new Date().getUTCFullYear());
 
 function parseCsv(text) { // minimal RFC4180 parser
