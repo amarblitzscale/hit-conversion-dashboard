@@ -151,8 +151,8 @@ function draw(){
   const latest=Object.keys(D.years).sort().pop();
   const hexA=(c,a)=>{const m=/^#([0-9a-f]{6})$/i.exec(c);if(!m)return c;const n=parseInt(m[1],16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`};
   const mk=(id,lg,ov,metrics,type='line')=>{const bar=type==='bar';
-    // weekly view: canvas is ~1.43x the visible width, so about 70% of the weeks are in view and the rest scrolls
-    const wrap=$(id).parentElement;wrap.style.width=W?Math.round(wrap.parentElement.clientWidth/0.7)+'px':'';
+    // weekly view: line charts are ~1.43x the visible width (about 70% in view); the column chart is ~3.3x (about 30% in view)
+    const wrap=$(id).parentElement;wrap.style.width=W?Math.round(wrap.parentElement.clientWidth/(bar?0.3:0.7))+'px':'';
     const sets=[];
     yrs.forEach((y,yi)=>metrics.forEach(([name,key,col])=>{
       const arr=labels.map(()=>null);data[y].forEach(r=>{arr[r.k-1]=(sm?r.pr:r.p)[key]});
