@@ -107,7 +107,7 @@ function draw(){
     const sets=[];
     yrs.forEach((y,yi)=>metrics.forEach(([name,key,col])=>{
       const arr=labels.map(()=>null);data[y].forEach(r=>{arr[r.k-1]=r.p[key]});
-      sets.push({label:multi?y+' · '+name:name,data:arr,borderColor:css(col),backgroundColor:css(col),borderWidth:2.2,borderDash:DASH[yi]||[],pointRadius:W?0:4,pointHoverRadius:5,tension:0,spanGaps:false});
+      sets.push({label:multi?y+' · '+name:name,data:arr,borderColor:css(col),backgroundColor:css(col),borderWidth:2.2,borderDash:y===Object.keys(D.years).sort().pop()?[]:[2,4],borderCapStyle:'round',pointRadius:W?0:4,pointHoverRadius:5,tension:0,spanGaps:false});
     }));
     return new Chart($(id),{type:'line',data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       scales:{y:{min:0,ticks:{callback:v=>(v*100).toFixed(0)+'%',color:css('--mute')},grid:{color:css('--line')},title:{display:true,text:'% of early graduates',color:css('--mute')}},
