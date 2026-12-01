@@ -36,7 +36,8 @@ th{background:var(--head);font-weight:600;position:sticky;top:0}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
 td.na{color:var(--mute)}td small{color:var(--mute)}
 tr.yr td{background:var(--head);font-weight:600;text-align:left}
-tr.part td:nth-child(2)::after{content:" *";color:var(--m-10)}
+tr.part td.g::after{content:" *";color:var(--m-10)}
+.defs{margin:6px 0 0;color:var(--mute);font-size:13px}.defs summary{cursor:pointer;color:var(--ink)}.defs p{margin:6px 0}.defs code{background:var(--head);padding:1px 5px;border-radius:4px}
 .note{color:var(--mute);font-size:12.5px;margin-top:10px}
 </style>
 </head>
@@ -44,6 +45,11 @@ tr.part td:nth-child(2)::after{content:" *";color:var(--m-10)}
 <main>
   <h1>Early graduates → HITs</h1>
   <p class="sub" id="sub">Loading…</p>
+  <details class="defs"><summary>Definitions</summary>
+    <p><b>Go-live week</b> — the first week a seller is on the HIT team with marketing spend of at least 1,000 (W0).</p>
+    <p><b>Early graduate</b> — a seller whose P&amp;L goes above −30% within W0 to W3 of go-live. From cohort 202634 a seller whose <code>auto_ts_sellers</code> graduated flag is set by the Sunday of W3 also counts. Source: Metabase question 16648 (seller-level copy).</p>
+    <p><b>Hit added</b> — an early graduate who appears in the HIT 1 Handover sheet (each seller counted once). <b>Handed over</b> — an early graduate with at least one sheet row marked Handover Status TRUE.</p>
+  </details>
   <div class="controls">
     <div class="grp"><span>Year (select one or more)</span><div class="seg yrs" id="yrs"></div></div>
     <div class="grp"><span>Group by</span><div class="seg"><button id="tw" aria-pressed="true">Go-live week</button><button id="tm" aria-pressed="false">Month</button></div></div>
@@ -72,15 +78,22 @@ const bcount=(w,b)=>(b.hi?w.w[b.hi]:w.added)-(b.lo?w.w[b.lo]:0);
 const bmature=(w,b)=>w.mature[b.hi||b.lo];
 try{const s=JSON.parse(localStorage.getItem('sel')||'null');if(Array.isArray(s))sel=s}catch{}
 
+// Early-graduate status is final once the cohort's W0-W3 P&L window has closed (Sunday of W3, same rule as the Metabase question's window_closed).
+function earlyClosed(y,w){
+  const jan4=new Date(Date.UTC(+y,0,4)),mon1=new Date(jan4.getTime()-((jan4.getUTCDay()+6)%7)*864e5);
+  const deadline=mon1.getTime()+((w-1)*7+3*7+6)*864e5;
+  const t=new Date(new Date(D.generatedAt).getTime()+5.5*36e5);              // today in IST
+  return deadline<=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());
+}
 function rows(y){
   const Y=D.years[y],W=view==='week';
   const build=(label,k,ws)=>{
+    const open=ws.some(w=>!earlyClosed(y,w.week));
     const grads=ws.reduce((t,w)=>t+w.grads,0),added=ws.reduce((t,w)=>t+w.added,0),handed=ws.reduce((t,w)=>t+w.handed,0);
-    const r={k,label,grads,added,handed,partial:false,n:{life:added},p:{added:pct(added,grads),handed:pct(handed,grads),life:pct(added,grads)}};
+    const r={k,label,grads,added,handed,partial:open,n:{life:added},p:{added:pct(added,grads),handed:pct(handed,grads),life:pct(added,grads)}};
     for(const b of BUCKETS){ // only weeks whose window for this bucket has closed
       const m=ws.filter(w=>bmature(w,b)),g=m.reduce((t,w)=>t+w.grads,0);
       r.n[b.k]=m.reduce((t,w)=>t+bcount(w,b),0);r.p[b.k]=g?r.n[b.k]/g:null;
-      if(m.length<ws.length)r.partial=true;
     }
     return r;
   };
@@ -105,13 +118,13 @@ function draw(){
   const cellN=(n,p)=>p==null?'<td class="na">—</td>':`<td>${n} <small>(${fmt(p)})</small></td>`;
   for(const y of yrs){
     for(const r of data[y]){
-      h+=`<tr class="${r.partial?'part':''}">${multi?`<td>${y}</td>`:''}<td>${r.label}</td><td>${r.grads}</td>`+
+      h+=`<tr class="${r.partial?'part':''}">${multi?`<td>${y}</td>`:''}<td>${r.label}</td><td class="g">${r.grads}</td>`+
         BUCKETS.map(b=>cellN(r.n[b.k],r.p[b.k])).join('')+cellN(r.added,r.p.added)+cellN(r.handed,r.p.handed)+'</tr>';
     }
   }
   $('tbl').innerHTML=h+'</tbody>';
   const mh=D.maxHit;
-  $('note').innerHTML='Buckets are the weeks from go-live to first hit (0–3, 4–5, 6–7, 8–10, 11+), each as a % of the cohort’s early graduates; they add up to Lifetime. A bucket is shown only once its window has closed (hit data runs through '+mh.year+' week '+mh.week+')'+(W?'':'. In months marked * a bucket covers only the weeks whose window has closed, while the other columns include all weeks')+'. Hit weeks can cross a year boundary. Months group ISO weeks by the month containing their Thursday. '+(sel.includes('2025')?'2025 cohorts use the P&L definition only (the auto_ts_sellers flag applies from cohort 202634). ':'')+'Recent cohorts can still add hits.';
+  $('note').innerHTML='<b>*</b> Early-graduate count not final yet: the cohort’s W0–W3 P&L window is still open'+(W?'':' for at least one of the month’s weeks')+', so it can still rise (a cohort closes on the Sunday of W3). Buckets are the weeks from go-live to first hit (0–3, 4–5, 6–7, 8–10, 11+), each as a % of the cohort’s early graduates; they add up to Lifetime. A bucket is shown only once its window has closed (hit data runs through '+mh.year+' week '+mh.week+')'+(W?'':'. In months, a bucket covers only the weeks whose window has closed, while the other columns include all weeks')+'. Hit weeks can cross a year boundary. Months group ISO weeks by the month containing their Thursday. '+(sel.includes('2025')?'2025 cohorts use the P&L definition only (the auto_ts_sellers flag applies from cohort 202634). ':'')+'Recent cohorts can still add hits.';
 
   // charts
   charts.forEach(c=>c.destroy());
