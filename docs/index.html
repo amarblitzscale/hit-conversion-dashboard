@@ -5,45 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Early Grad to HIT</title>
 <style>
-:root{--bg:#fafaf8;--card:#fff;--ink:#1c1e21;--mute:#6b7280;--line:#e5e7eb;--a:#2a6fdb;--b:#e8833a;--c:#1b9e77;--head:#f3f4f6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1c1f24;--ink:#e8eaed;--mute:#9aa0a6;--line:#2c3036;--a:#6ea4ff;--b:#f2a065;--c:#4cc9a0;--head:#23272d}}
+:root{--bg:#fafaf8;--card:#fff;--ink:#1c1e21;--mute:#6b7280;--line:#e5e7eb;--head:#f3f4f6;--accent:#2a6fdb;
+ --m-added:#2a6fdb;--m-handed:#e8833a;--m-3:#2a6fdb;--m-5:#1b9e77;--m-7:#8e6bd1;--m-10:#e8833a;--m-12:#d6457a;--m-life:#4b5563}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1c1f24;--ink:#e8eaed;--mute:#9aa0a6;--line:#2c3036;--head:#23272d;--accent:#6ea4ff;
+ --m-added:#6ea4ff;--m-handed:#f2a065;--m-3:#6ea4ff;--m-5:#4cc9a0;--m-7:#b79cf0;--m-10:#f2a065;--m-12:#f07ba5;--m-life:#c3c9d2}}
+*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:30px 0 10px}
 .sub{color:var(--mute);margin:0 0 16px}
-.tabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 16px}
-.tabs button{background:var(--card);color:var(--ink);border:0;padding:8px 18px;font:inherit;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--a);color:#fff}
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
-@media(max-width:480px){.charts{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card h3{font-size:14px;margin:0 0 8px}
-.cv{position:relative;height:300px}
+.controls{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;margin:8px 0 16px}
+.grp{display:flex;align-items:center;gap:8px}.grp>span{color:var(--mute);font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--card);color:var(--ink);border:0;padding:8px 16px;font:inherit;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.seg.yrs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent);font-weight:600}
+.seg.yrs button[aria-pressed="false"]{color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi b{display:block;font-size:22px}.kpi span{color:var(--mute);font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+.card h3{font-size:15px;margin:0 0 2px}.card p{margin:0 0 10px;color:var(--mute);font-size:12.5px}
+.cv{position:relative;height:460px}
+@media(max-width:600px){.cv{height:380px}}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th{background:var(--head);font-weight:600;position:sticky;top:0}
-th:first-child,td:first-child{text-align:left}
-td.na{color:var(--mute)}tr.part td:first-child::after{content:" *";color:var(--b)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td.na{color:var(--mute)}td small{color:var(--mute)}
+tr.yr td{background:var(--head);font-weight:600;text-align:left}
+tr.part td:nth-child(2)::after{content:" *";color:var(--m-10)}
 .note{color:var(--mute);font-size:12.5px;margin-top:10px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:8px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.kpi b{display:block;font-size:22px}.kpi span{color:var(--mute);font-size:12.5px}
 </style>
 </head>
 <body>
 <main>
   <h1>Early graduates → HITs</h1>
   <p class="sub" id="sub">Loading…</p>
+  <div class="controls">
+    <div class="grp"><span>Year (select one or more)</span><div class="seg yrs" id="yrs"></div></div>
+    <div class="grp"><span>Group by</span><div class="seg"><button id="tw" aria-pressed="true">Go-live week</button><button id="tm" aria-pressed="false">Month</button></div></div>
+  </div>
   <div class="kpis" id="kpis"></div>
-  <div class="tabs" role="group" aria-label="View">
-    <button id="tw" aria-pressed="true">By go-live week</button>
-    <button id="tm" aria-pressed="false">By month</button>
-  </div>
-  <div class="charts">
-    <div class="card"><h3 id="t1"></h3><div class="cv"><canvas id="c1"></canvas></div></div>
-    <div class="card"><h3 id="t2"></h3><div class="cv"><canvas id="c2"></canvas></div></div>
-  </div>
+
+  <div class="card"><h3>Early graduates who became hits: added vs handed over</h3><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="cv"><canvas id="c1"></canvas></div></div>
+  <div class="card"><h3>Early graduates who became hits within N weeks of go-live</h3><p>Within 3, 5, 7, 10 and 12 weeks, plus lifetime (ever added as a hit). Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="cv"><canvas id="c2"></canvas></div></div>
+
   <h2 id="th"></h2>
   <div class="tw"><table id="tbl"></table></div>
   <p class="note" id="note"></p>
@@ -52,44 +61,72 @@ td.na{color:var(--mute)}tr.part td:first-child::after{content:" *";color:var(--b
 <script>
 const $=id=>document.getElementById(id);
 const pct=(n,d)=>d?n/d:null, fmt=v=>v==null?'—':(v*100).toFixed(1)+'%';
-let D,view='week',charts=[];
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const DASH={0:[],1:[7,4],2:[2,3]};           // line style per selected year (first selected = solid)
+let D,view='week',sel=[],charts=[],mets=['3','5','7','10','12','life'];
+const METS=[['3','≤ 3 wks','--m-3'],['5','≤ 5 wks','--m-5'],['7','≤ 7 wks','--m-7'],['10','≤ 10 wks','--m-10'],['12','≤ 12 wks','--m-12'],['life','Lifetime','--m-life']];
+try{const s=JSON.parse(localStorage.getItem('sel')||'null');if(Array.isArray(s))sel=s}catch{}
 
-function rowsFor(v){
-  if(v==='week') return D.weeks.map(w=>({label:'W'+w.week,grads:w.grads,added:w.added,handed:w.handed,w5:w.w5,w3:w.w3,
-    pAdded:pct(w.added,w.grads),pHanded:pct(w.handed,w.grads),
-    p5:w.mature5?pct(w.w5,w.grads):null,p3:w.mature3?pct(w.w3,w.grads):null,partial:false}));
-  return D.months.map(m=>({label:m.label,grads:m.grads,added:m.added,handed:m.handed,w5:m.w5,w3:m.w3,
-    pAdded:pct(m.added,m.grads),pHanded:pct(m.handed,m.grads),
-    p5:pct(m.w5m,m.grads5),p3:pct(m.w3m,m.grads3),partial:!(m.complete5&&m.complete3)}));
+function rows(y){
+  const Y=D.years[y],W=view==='week';
+  if(W) return Y.weeks.map(w=>({k:w.week,label:'W'+w.week,grads:w.grads,added:w.added,handed:w.handed,w:w.w,
+     p:{added:pct(w.added,w.grads),handed:pct(w.handed,w.grads),life:pct(w.added,w.grads),...Object.fromEntries(D.ns.map(n=>[n,w.mature[n]?pct(w.w[n],w.grads):null]))},partial:false}));
+  return Y.months.map(m=>({k:m.month,label:m.label,grads:m.grads,added:m.added,handed:m.handed,w:m.w,
+     p:{added:pct(m.added,m.grads),handed:pct(m.handed,m.grads),life:pct(m.added,m.grads),...Object.fromEntries(D.ns.map(n=>[n,pct(m.wm[n],m.gm[n])]))},partial:!D.ns.every(n=>m.complete[n])}));
 }
 function draw(){
-  const rs=rowsFor(view), W=view==='week';
+  const W=view==='week';
   $('tw').setAttribute('aria-pressed',W);$('tm').setAttribute('aria-pressed',!W);
-  $('t1').textContent='Early graduates who became hits: added vs handed over';
-  $('t2').textContent='Early graduates who became hits within 3 and 5 weeks of go-live';
-  $('th').textContent=W?'Weekly table':'Monthly roll-up';
-  const cols=[['Go-live '+(W?'week':'month')+' ('+D.year+')'],['Early grads'],['Hits added'],['Hits handed over'],['Hits within 5 wks'],['Hits within 3 wks'],['% hit (added)'],['% handed over'],['% within 5 wks'],['% within 3 wks']];
-  let h='<thead><tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>';
-  for(const r of rs){
-    const cell=v=>v==null?'<td class="na">—</td>':`<td>${fmt(v)}</td>`;
-    h+=`<tr class="${r.partial?'part':''}"><td>${r.label}</td><td>${r.grads}</td><td>${r.added}</td><td>${r.handed}</td><td>${r.w5}</td><td>${r.w3}</td>${cell(r.pAdded)}${cell(r.pHanded)}${cell(r.p5)}${cell(r.p3)}</tr>`;
+  document.querySelectorAll('#yrs button').forEach(b=>b.setAttribute('aria-pressed',sel.includes(b.dataset.y)));
+  document.querySelectorAll('#mets button').forEach(b=>b.setAttribute('aria-pressed',mets.includes(b.dataset.m)));
+  const multi=sel.length>1, yrs=[...sel].sort(), data=Object.fromEntries(yrs.map(y=>[y,rows(y)]));
+
+  // KPIs over selected years
+  const t=yrs.reduce((a,y)=>{const Y=D.years[y].weeks;return{g:a.g+Y.reduce((s,w)=>s+w.grads,0),a:a.a+Y.reduce((s,w)=>s+w.added,0),h:a.h+Y.reduce((s,w)=>s+w.handed,0)}},{g:0,a:0,h:0});
+  $('kpis').innerHTML=[['Early graduates ('+yrs.join(' + ')+')',t.g.toLocaleString()],['Became hits (added)',t.a.toLocaleString()+' · '+fmt(t.a/t.g)],['Handed over',t.h.toLocaleString()+' · '+fmt(t.h/t.g)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+
+  // table
+  $('th').textContent=(W?'Weekly table':'Monthly roll-up');
+  const head=['Go-live '+(W?'week':'month')].concat(['Early grads','Hits added (lifetime)','Handed over'],D.ns.map(n=>'≤ '+n+' wks'));
+  let h='<thead><tr>'+(multi?'<th>Year</th>':'')+head.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>';
+  const cellN=(n,p)=>p==null?'<td class="na">—</td>':`<td>${n} <small>(${fmt(p)})</small></td>`;
+  for(const y of yrs){
+    for(const r of data[y]){
+      h+=`<tr class="${r.partial?'part':''}">${multi?`<td>${y}</td>`:''}<td>${r.label}</td><td>${r.grads}</td>${cellN(r.added,r.p.added)}${cellN(r.handed,r.p.handed)}`+
+        D.ns.map(n=>cellN(r.w[n],r.p[n])).join('')+'</tr>';
+    }
   }
   $('tbl').innerHTML=h+'</tbody>';
-  $('note').innerHTML='“Within N weeks” = first hit week ≤ go-live week + N. Within-N rates are shown only for go-live weeks whose window has closed (hit data runs through week '+D.maxHitWeek+')'+(W?'':'; in months marked * they cover the mature weeks only, while the counts include all weeks')+'. Months group ISO weeks by the month containing their Thursday. “% hit (added)” and “% handed over” can still rise for recent cohorts.';
+  const mh=D.maxHit;
+  $('note').innerHTML='“≤ N wks” = first hit week no later than go-live week + N; shown only once that window has closed (hit data runs through '+mh.year+' week '+mh.week+')'+(W?'':'. In months marked * the within-N figures cover the mature weeks only, while counts include all weeks')+'. Hit weeks can cross a year boundary. Months group ISO weeks by the month containing their Thursday. '+(sel.includes('2025')?'2025 cohorts use the P&L definition only (the auto_ts_sellers flag applies from cohort 202634). ':'')+'Early graduate and lifetime figures for recent cohorts can still rise.';
+
+  // charts
   charts.forEach(c=>c.destroy());
-  const base=(id,sets,title)=>new Chart($(id),{type:'line',data:{labels:rs.map(r=>r.label),datasets:sets.map(([n,k,c])=>({label:n,data:rs.map(r=>r[k]),borderColor:css(c),backgroundColor:css(c),borderWidth:2,pointRadius:W?0:4,pointHoverRadius:5,tension:0,spanGaps:false}))},
-    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+  const labels=W?Array.from({length:Math.max(...yrs.map(y=>Math.max(...data[y].map(r=>r.k))))},(_,i)=>'W'+(i+1)):['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mk=(id,metrics)=>{
+    const sets=[];
+    yrs.forEach((y,yi)=>metrics.forEach(([name,key,col])=>{
+      const arr=labels.map(()=>null);data[y].forEach(r=>{arr[r.k-1]=r.p[key]});
+      sets.push({label:multi?y+' · '+name:name,data:arr,borderColor:css(col),backgroundColor:css(col),borderWidth:2.2,borderDash:DASH[yi]||[],pointRadius:W?0:4,pointHoverRadius:5,tension:0,spanGaps:false});
+    }));
+    return new Chart($(id),{type:'line',data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       scales:{y:{min:0,ticks:{callback:v=>(v*100).toFixed(0)+'%',color:css('--mute')},grid:{color:css('--line')},title:{display:true,text:'% of early graduates',color:css('--mute')}},
-              x:{ticks:{color:css('--mute'),maxRotation:0,autoSkip:true},grid:{display:false},title:{display:true,text:'Go-live '+(W?'week':'month')+' ('+D.year+')',color:css('--mute')}}},
-      plugins:{legend:{position:'bottom',labels:{color:css('--ink')}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
-  charts=[base('c1',[['% became hits (added)','pAdded','--a'],['% handed over','pHanded','--b']]),
-          base('c2',[['% hit within 5 wks','p5','--a'],['% hit within 3 wks','p3','--c']])];
+              x:{ticks:{color:css('--mute'),maxRotation:0,autoSkip:true},grid:{display:false},title:{display:true,text:'Go-live '+(W?'week':'month'),color:css('--mute')}}},
+      plugins:{legend:{position:'bottom',labels:{color:css('--ink'),usePointStyle:false,boxWidth:26}},tooltip:{itemSort:(a,b)=>b.parsed.y-a.parsed.y,callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
+  };
+  charts=[mk('c1',[['% became hits (added)','added','--m-added'],['% handed over','handed','--m-handed']]),
+          mk('c2',METS.filter(m=>mets.includes(m[0])).map(([k,n,c])=>[n,isNaN(k)?k:+k,c]))];
 }
 fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
-  D=d;const t=D.weeks.reduce((a,w)=>({g:a.g+w.grads,a:a.a+w.added,h:a.h+w.handed}),{g:0,a:0,h:0});
-  $('sub').textContent='Go-live cohorts of '+D.year+' · refreshed '+new Date(D.generatedAt).toUTCString().replace(' GMT',' UTC')+' · hit data through week '+D.maxHitWeek;
-  $('kpis').innerHTML=[['Early graduates',t.g],['Became hits (added)',t.a+' · '+fmt(t.a/t.g)],['Handed over',t.h+' · '+fmt(t.h/t.g)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  D=d;const years=Object.keys(D.years).sort();
+  sel=sel.filter(y=>years.includes(y));if(!sel.length)sel=[years[years.length-1]];
+  $('sub').textContent='Go-live cohorts · refreshed '+new Date(D.generatedAt).toUTCString().replace(' GMT',' UTC')+' · hit data through '+D.maxHit.year+' week '+D.maxHit.week;
+  $('yrs').innerHTML=years.map(y=>`<button data-y="${y}" aria-pressed="false">${y}</button>`).join('');
+  $('yrs').onclick=e=>{const y=e.target.dataset?.y;if(!y)return;
+    if(sel.includes(y)){if(sel.length>1)sel=sel.filter(v=>v!==y)}else sel.push(y);
+    try{localStorage.setItem('sel',JSON.stringify(sel))}catch{};draw()};
+  $('mets').innerHTML=METS.map(([k,n])=>`<button data-m="${k}" aria-pressed="true">${n}</button>`).join('');
+  $('mets').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;if(mets.includes(m)){if(mets.length>1)mets=mets.filter(v=>v!==m)}else mets.push(m);draw()};
   $('tw').onclick=()=>{view='week';draw()};$('tm').onclick=()=>{view='month';draw()};
   draw();
 }).catch(e=>{$('sub').textContent='Could not load data.json: '+e});

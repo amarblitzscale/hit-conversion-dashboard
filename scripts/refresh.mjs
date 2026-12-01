@@ -8,6 +8,7 @@ const need = (k) => { const v = process.env[k]; if (!v) throw new Error(`Missing
 const METABASE_CSV_URL = process.env.METABASE_CSV_URL || 'https://metabase.kaip.in/api/public/card/728c91c1-8d8e-4139-96a5-e4da418ada1b/query/csv';
 const SA = JSON.parse(need('GOOGLE_SERVICE_ACCOUNT_JSON'));
 const SHEET_ID = process.env.SHEET_ID || '1ivy104uSHyDQ4p_caQEHr9DfUh7aZgtbDaudLP0hzYE';
+const GRADS_FILE = process.env.EARLY_GRADS_CSV_FILE; // local override for testing
 const SHEET_RANGE = process.env.SHEET_RANGE || "Sheet1!A:J";
 const YEAR = Number(process.env.YEAR || new Date().getUTCFullYear());
 
@@ -26,9 +27,14 @@ function parseCsv(text) { // minimal RFC4180 parser
 }
 
 async function earlyGrads() {
-  const r = await fetch(METABASE_CSV_URL);
-  if (!r.ok) throw new Error(`Metabase ${r.status}: ${(await r.text()).slice(0, 300)}`);
-  const rows = parseCsv(await r.text());
+  let text;
+  if (GRADS_FILE) text = fs.readFileSync(GRADS_FILE, 'utf8');
+  else {
+    const r = await fetch(METABASE_CSV_URL);
+    if (!r.ok) throw new Error(`Metabase ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    text = await r.text();
+  }
+  const rows = parseCsv(text);
   const head = rows.shift().map((h) => h.trim().toLowerCase());
   const si = head.indexOf('seller_id'), wi = head.indexOf('year_week');
   if (si < 0 || wi < 0) throw new Error(`Unexpected Metabase columns: ${head}`);
@@ -59,8 +65,17 @@ async function handoverRows() {
 
 const [gradSellers, sheetRows] = await Promise.all([earlyGrads(), handoverRows()]);
 if (gradSellers.length < 100) throw new Error(`Only ${gradSellers.length} early-grad sellers returned - refusing to overwrite data`);
-const out = compute({ gradSellers, sheetRows, year: YEAR });
-if (out.weeks.length < 10) throw new Error('Too few weeks computed - refusing to overwrite data');
+const present = [...new Set(gradSellers.map((s) => String(s.year_week).slice(0, 4)))].map(Number).sort();
+const out = compute({ gradSellers, sheetRows, year: YEAR, years: present.filter((y) => y >= YEAR - 1) });
+if (!out.years[YEAR]?.weeks.length) throw new Error('No weeks computed for the current year - refusing to overwrite data');
+
+// If the Metabase question does not return an earlier year (e.g. still filtered to the current year), keep the
+// last published numbers for that year instead of dropping it from the dashboard.
+const outPath = new URL('../docs/data.json', import.meta.url);
+try {
+  const prev = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+  for (const [y, v] of Object.entries(prev.years ?? {})) if (!out.years[y]) { out.years[y] = { ...v, carriedOver: true }; console.warn(`WARN: no ${y} cohorts in the Metabase result - carried over previous ${y} numbers`); }
+} catch {}
 out.generatedAt = new Date().toISOString();
-fs.writeFileSync(new URL('../docs/data.json', import.meta.url), JSON.stringify(out));
-console.log(`OK: ${gradSellers.length} early grads, ${out.hitSellers} hit sellers, ${out.weeks.length} weeks, hit data through week ${out.maxHitWeek}`);
+fs.writeFileSync(outPath, JSON.stringify(out));
+console.log(`OK: ${gradSellers.length} early grads, years ${Object.keys(out.years)}, hit data through ${out.maxHit.year} wk ${out.maxHit.week}, blocks ${JSON.stringify(out.sheetBlocks)}`);

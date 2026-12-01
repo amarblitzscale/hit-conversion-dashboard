@@ -43,4 +43,4 @@ classified AS (
 )
 SELECT seller_id, cohort_week AS year_week
 FROM classified
-WHERE cohort_week >= '202601' AND (ts_early OR pnl_early)
+WHERE cohort_week >= '202501' AND (ts_early OR pnl_early)
