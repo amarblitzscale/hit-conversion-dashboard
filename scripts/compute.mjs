@@ -1,6 +1,7 @@
 // Pure computation: (early-grad sellers, HIT 1 Handover rows) -> dashboard data. No I/O, no seller IDs in the output.
 const KEY = 16;
 export const WINDOWS = [3, 5, 7, 10, 12];           // "hit within N weeks of go-live"
+export const MAX_AGE = 119;                          // weeks-from-go-live histogram length (last bin = 119+)
 export const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const key = (id) => String(id ?? '').trim().slice(0, KEY);
 const wkOf = (r) => { const n = parseInt(String(r?.[0] ?? '').trim(), 10); return Number.isFinite(n) ? n : null; };
@@ -80,10 +81,12 @@ export function compute({ gradSellers, sheetRows, year = new Date().getUTCFullYe
       if (!yw.startsWith(String(Y)) || seen.has(id)) continue; // each seller once
       seen.add(id);
       const w = parseInt(yw.slice(4), 10), abs = base(Y) + w;
-      const a = byWeek.get(w) ?? { week: w, grads: 0, added: 0, handed: 0, w: Object.fromEntries(WINDOWS.map((n) => [n, 0])) };
+      const a = byWeek.get(w) ?? { week: w, grads: 0, added: 0, handed: 0, w: Object.fromEntries(WINDOWS.map((n) => [n, 0])),
+        ages: new Array(MAX_AGE + 1).fill(0), agesHanded: new Array(MAX_AGE + 1).fill(0) };
       a.grads++;
       const h = hits.get(id);
-      if (h) { a.added++; if (h.handed) a.handed++; for (const n of WINDOWS) if (h.first <= abs + n) a.w[n]++; }
+      if (h) { const ag = Math.min(Math.max(h.first - abs, 0), MAX_AGE); a.ages[ag]++; if (h.handed) a.agesHanded[ag]++; // histogram of weeks from go-live to first hit (for like-for-like views)
+        a.added++; if (h.handed) a.handed++; for (const n of WINDOWS) if (h.first <= abs + n) a.w[n]++; }
       byWeek.set(w, a);
     }
     const weeks = [...byWeek.values()].sort((a, b) => a.week - b.week).map((a) => ({

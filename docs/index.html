@@ -31,6 +31,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:30px 0 10px}
 .scroll{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line);padding-top:8px}
 .cv{position:relative;height:460px;min-width:100%}
 @media(max-width:600px){.cv{height:380px}}
+.seg button.lflb[aria-pressed="true"]{background:var(--accent);color:#fff}
 .ch .grp{gap:12px;flex-wrap:wrap}.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.ch .seg button{padding:5px 12px;font-size:13px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 4px}
 .lg button{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:2px 4px;border-radius:4px}
@@ -62,12 +63,12 @@ tr.part td.g::after{content:" *";color:var(--m-10)}
   </div>
   <div class="kpis" id="kpis"></div>
 
-  <div class="card"><div class="ch"><h3>Early graduates who became hits: added vs handed over</h3><div class="grp"><div class="seg yrs ysel"></div><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div></div><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="sw"><canvas class="ov" id="o1"></canvas><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div></div>
-  <div class="card"><div class="ch"><h3>When early graduates became hits: weeks from go-live to first hit</h3><div class="grp"><div class="seg yrs ysel"></div><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div></div><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="sw"><canvas class="ov" id="o2"></canvas><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div></div>
+  <div class="card"><div class="ch"><h3>Early graduates who became hits: added vs handed over</h3><div class="grp"><div class="seg yrs ysel"></div><div class="seg"><button class="lflb" aria-pressed="false">Like-for-like</button></div><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div></div><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="sw"><canvas class="ov" id="o1"></canvas><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div></div>
+  <div class="card"><div class="ch"><h3>When early graduates became hits: weeks from go-live to first hit</h3><div class="grp"><div class="seg yrs ysel"></div><div class="seg"><button class="lflb" aria-pressed="false">Like-for-like</button></div><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div></div><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="sw"><canvas class="ov" id="o2"></canvas><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div></div>
 
-  <div class="card"><div class="ch"><h3>When early graduates became hits: stacked by weeks-to-hit</h3><div class="grp"><div class="seg yrs ysel"></div><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div></div><p>Each column stacks the five buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks), so its total height is the lifetime % of early graduates who became hits. Hits added, not handed over. Recent weeks only include the buckets whose window has closed.</p><div class="lg" id="lg3"></div><div class="sw"><canvas class="ov" id="o3"></canvas><div class="scroll"><div class="cv" id="w3"><canvas id="c3"></canvas></div></div></div></div>
+  <div class="card"><div class="ch"><h3>When early graduates became hits: stacked by weeks-to-hit</h3><div class="grp"><div class="seg yrs ysel"></div><div class="seg"><button class="lflb" aria-pressed="false">Like-for-like</button></div><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div></div><p>Each column stacks the five buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks), so its total height is the lifetime % of early graduates who became hits. Hits added, not handed over. Recent weeks only include the buckets whose window has closed.</p><div class="lg" id="lg3"></div><div class="sw"><canvas class="ov" id="o3"></canvas><div class="scroll"><div class="cv" id="w3"><canvas id="c3"></canvas></div></div></div></div>
 
-  <div class="ch" style="margin-top:30px"><h2 id="th" style="margin:0"></h2><div class="seg yrs ysel"></div></div><div style="height:10px"></div>
+  <div class="ch" style="margin-top:30px"><h2 id="th" style="margin:0"></h2><div class="grp"><div class="seg yrs ysel"></div><div class="seg"><button class="lflb" aria-pressed="false">Like-for-like</button></div></div></div><div style="height:10px"></div>
   <div class="tw"><table id="tbl"></table></div>
   <p class="note" id="note"></p>
 </main>
@@ -77,7 +78,7 @@ const $=id=>document.getElementById(id);
 const pct=(n,d)=>d?n/d:null, fmt=v=>v==null?'—':(v*100).toFixed(1)+'%';
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DASH={0:[],1:[7,4],2:[2,3]};           // line style per selected year (first selected = solid)
-let D,view='week',smooth=false,sel=[],charts=[],mets=['b0','life'];
+let D,view='week',smooth=false,lfl=false,sel=[],charts=[],mets=['b0','life'];
 // Non-overlapping buckets of "weeks from go-live to first hit". lo/hi are cumulative windows from data.json; hi=null means "after lo".
 const BUCKETS=[{k:'b0',name:'0–3 wks',lo:null,hi:3,col:'--m-3'},{k:'b1',name:'4–5 wks',lo:3,hi:5,col:'--m-5'},{k:'b2',name:'6–7 wks',lo:5,hi:7,col:'--m-7'},
   {k:'b3',name:'8–10 wks',lo:7,hi:10,col:'--m-10'},{k:'b4',name:'11+ wks',lo:10,hi:null,col:'--m-12'}];
@@ -93,8 +94,17 @@ function earlyClosed(y,w){
   const t=new Date(new Date(D.generatedAt).getTime()+5.5*36e5);              // today in IST
   return deadline<=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());
 }
+// Like-for-like: earlier years only count hits made within the same number of weeks since go-live that the latest year's cohorts have had so far
+// (latest year's hit data runs through week D.maxHit.week). E.g. with data through W48, 2025 W40 counts hits from 2025 W40 to W48.
+const latestYear=()=>Object.keys(D.years).sort().pop();
+function yearWeeks(y){
+  const Y=D.years[y];if(!lfl||y===latestYear()||!Y.weeks[0]?.ages)return Y.weeks;
+  const asOf=D.maxHit.week,cum=(a,k)=>{let t=0;for(let i=0;i<=Math.min(k,a.length-1);i++)t+=a[i];return t};
+  return Y.weeks.filter(w=>asOf-w.week>=0).map(w=>{const A=asOf-w.week;
+    return{...w,added:cum(w.ages,A),handed:cum(w.agesHanded,A),w:Object.fromEntries(D.ns.map(n=>[n,cum(w.ages,Math.min(n,A))])),mature:Object.fromEntries(D.ns.map(n=>[n,A>=n]))}});
+}
 function rows(y){
-  const Y=D.years[y],W=view==='week';
+  const Y={...D.years[y],weeks:yearWeeks(y)},W=view==='week';
   const build=(label,k,ws)=>{
     const open=ws.some(w=>!earlyClosed(y,w.week));
     const grads=ws.reduce((t,w)=>t+w.grads,0),added=ws.reduce((t,w)=>t+w.added,0),handed=ws.reduce((t,w)=>t+w.handed,0);
@@ -114,17 +124,18 @@ function rows(y){
       r.pr[key]=dd?nn/dd:null}});
     return arr;
   }
-  return Y.months.map(m=>{const r=build(m.label,m.month,Y.weeks.filter(w=>w.month===m.month));r.pr=r.p;return r});
+  return Y.months.filter(m=>Y.weeks.some(w=>w.month===m.month)).map(m=>{const r=build(m.label,m.month,Y.weeks.filter(w=>w.month===m.month));r.pr=r.p;return r});
 }
 function draw(){
   const W=view==='week';
   $('tw').setAttribute('aria-pressed',W);$('tm').setAttribute('aria-pressed',!W);
+  document.querySelectorAll('.lflb').forEach(b=>{b.setAttribute('aria-pressed',lfl);b.title='Earlier years only count hits within the same number of weeks since go-live that the latest year has had so far (hit data through W'+D.maxHit.week+')'});
   document.querySelectorAll('.ysel button').forEach(b=>b.setAttribute('aria-pressed',sel.includes(b.dataset.y)));
   document.querySelectorAll('#mets button').forEach(b=>b.setAttribute('aria-pressed',mets.includes(b.dataset.m)));
   const multi=sel.length>1, yrs=[...sel].sort(), data=Object.fromEntries(yrs.map(y=>[y,rows(y)]));
 
   // KPIs over selected years
-  const t=yrs.reduce((a,y)=>{const Y=D.years[y].weeks;return{g:a.g+Y.reduce((s,w)=>s+w.grads,0),a:a.a+Y.reduce((s,w)=>s+w.added,0),h:a.h+Y.reduce((s,w)=>s+w.handed,0)}},{g:0,a:0,h:0});
+  const t=yrs.reduce((a,y)=>{const Y=yearWeeks(y);return{g:a.g+Y.reduce((s,w)=>s+w.grads,0),a:a.a+Y.reduce((s,w)=>s+w.added,0),h:a.h+Y.reduce((s,w)=>s+w.handed,0)}},{g:0,a:0,h:0});
   $('kpis').innerHTML=[['Early graduates ('+yrs.join(' + ')+')',t.g.toLocaleString()],['Became hits (added)',t.a.toLocaleString()+' · '+fmt(t.a/t.g)],['Handed over',t.h.toLocaleString()+' · '+fmt(t.h/t.g)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
 
   // table
@@ -140,7 +151,7 @@ function draw(){
   }
   $('tbl').innerHTML=h+'</tbody>';
   const mh=D.maxHit;
-  $('note').innerHTML='<b>*</b> Early-graduate count not final yet: the cohort’s W0–W3 P&L window is still open'+(W?'':' for at least one of the month’s weeks')+', so it can still rise (a cohort closes on the Sunday of W3). Buckets are the weeks from go-live to first hit (0–3, 4–5, 6–7, 8–10, 11+), each as a % of the cohort’s early graduates; they add up to Lifetime. A bucket is shown only once its window has closed (hit data runs through '+mh.year+' week '+mh.week+')'+(W?'':'. In months, a bucket covers only the weeks whose window has closed, while the other columns include all weeks')+'. Hit weeks can cross a year boundary. Months group ISO weeks by the month containing their Thursday. '+(sel.includes('2025')?'2025 cohorts use the P&L definition only (the auto_ts_sellers flag applies from cohort 202634). ':'')+'Recent cohorts can still add hits.';
+  $('note').innerHTML='<b>*</b> Early-graduate count not final yet: the cohort’s W0–W3 P&L window is still open'+(W?'':' for at least one of the month’s weeks')+', so it can still rise (a cohort closes on the Sunday of W3). Buckets are the weeks from go-live to first hit (0–3, 4–5, 6–7, 8–10, 11+), each as a % of the cohort’s early graduates; they add up to Lifetime. A bucket is shown only once its window has closed (hit data runs through '+mh.year+' week '+mh.week+')'+(W?'':'. In months, a bucket covers only the weeks whose window has closed, while the other columns include all weeks')+'. Hit weeks can cross a year boundary. Months group ISO weeks by the month containing their Thursday. '+(sel.includes('2025')?'2025 cohorts use the P&L definition only (the auto_ts_sellers flag applies from cohort 202634). ':'')+(lfl?' <b>Like-for-like is on:</b> earlier years count only hits made within the same number of weeks since go-live that the latest year’s cohorts have had so far (hit data through W'+mh.week+'), so 2025 W40 counts hits from 2025 W40 to W'+mh.week+'; earlier-year cohorts after W'+mh.week+' are hidden. “Handed over” uses each hit’s current handover status. ':'')+'Recent cohorts can still add hits.';
 
   // charts
   charts.forEach(c=>c.destroy());
@@ -187,6 +198,7 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
     try{localStorage.setItem('sel',JSON.stringify(sel))}catch{};draw()});
   $('mets').innerHTML=METS.map(([k,n])=>`<button data-m="${k}" aria-pressed="true">${n}</button>`).join('');
   $('mets').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;if(mets.includes(m)){if(mets.length>1)mets=mets.filter(v=>v!==m)}else mets.push(m);draw()};
+  document.querySelectorAll('.lflb').forEach(b=>b.onclick=()=>{lfl=!lfl;draw()});
   document.querySelectorAll('.smb').forEach(b=>b.onclick=()=>{smooth=b.dataset.s==='1';draw()});
   $('tw').onclick=()=>{view='week';draw()};$('tm').onclick=()=>{view='month';draw()};
   draw();
