@@ -27,6 +27,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:30px 0 10px}
 .kpi b{display:block;font-size:22px}.kpi span{color:var(--mute);font-size:12.5px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
 .card h3{font-size:15px;margin:0 0 2px}.card p{margin:0 0 10px;color:var(--mute);font-size:12.5px}
+.sw{position:relative}.ov{position:absolute;left:0;top:9px;z-index:2;background:var(--card);pointer-events:none}
 .scroll{overflow-x:auto;overflow-y:hidden;border-top:1px solid var(--line);padding-top:8px}
 .cv{position:relative;height:460px;min-width:100%}
 @media(max-width:600px){.cv{height:380px}}
@@ -62,8 +63,8 @@ tr.part td.g::after{content:" *";color:var(--m-10)}
   </div>
   <div class="kpis" id="kpis"></div>
 
-  <div class="card"><div class="ch"><h3>Early graduates who became hits: added vs handed over</h3><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div>
-  <div class="card"><div class="ch"><h3>When early graduates became hits: weeks from go-live to first hit</h3><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div>
+  <div class="card"><div class="ch"><h3>Early graduates who became hits: added vs handed over</h3><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="lg" id="lg1"></div><div class="sw"><canvas class="ov" id="o1"></canvas><div class="scroll"><div class="cv" id="w1"><canvas id="c1"></canvas></div></div></div></div>
+  <div class="card"><div class="ch"><h3>When early graduates became hits: weeks from go-live to first hit</h3><div class="seg smg"><button class="smb" data-s="1" aria-pressed="false">4-week average</button><button class="smb" data-s="0" aria-pressed="true">Raw weekly</button></div></div><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. These are hits added (sellers added to the HIT 1 Handover sheet), not hits handed over. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="lg" id="lg2"></div><div class="sw"><canvas class="ov" id="o2"></canvas><div class="scroll"><div class="cv" id="w2"><canvas id="c2"></canvas></div></div></div></div>
 
   <h2 id="th"></h2>
   <div class="tw"><table id="tbl"></table></div>
@@ -75,7 +76,7 @@ const $=id=>document.getElementById(id);
 const pct=(n,d)=>d?n/d:null, fmt=v=>v==null?'—':(v*100).toFixed(1)+'%';
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DASH={0:[],1:[7,4],2:[2,3]};           // line style per selected year (first selected = solid)
-let D,view='week',smooth=false,sel=[],charts=[],mets=['b0','b1','b2','b3','b4','life'];
+let D,view='week',smooth=false,sel=[],charts=[],mets=['b0','life'];
 // Non-overlapping buckets of "weeks from go-live to first hit". lo/hi are cumulative windows from data.json; hi=null means "after lo".
 const BUCKETS=[{k:'b0',name:'0–3 wks',lo:null,hi:3,col:'--m-3'},{k:'b1',name:'4–5 wks',lo:3,hi:5,col:'--m-5'},{k:'b2',name:'6–7 wks',lo:5,hi:7,col:'--m-7'},
   {k:'b3',name:'8–10 wks',lo:7,hi:10,col:'--m-10'},{k:'b4',name:'11+ wks',lo:10,hi:null,col:'--m-12'}];
@@ -147,7 +148,7 @@ function draw(){
   document.querySelectorAll('.smb').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='1')===smooth));
   const labels=W?Array.from({length:Math.max(...yrs.map(y=>Math.max(...data[y].map(r=>r.k))))},(_,i)=>'W'+(i+1)):['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const latest=Object.keys(D.years).sort().pop();
-  const mk=(id,lg,metrics)=>{
+  const mk=(id,lg,ov,metrics)=>{
     // weekly view: canvas is ~1.43x the visible width, so about 70% of the weeks are in view and the rest scrolls
     const wrap=$(id).parentElement;wrap.style.width=W?Math.round(wrap.parentElement.clientWidth/0.7)+'px':'';
     const sets=[];
@@ -156,9 +157,13 @@ function draw(){
       sets.push({label:multi?y+' · '+name:name,data:arr,borderColor:css(col),backgroundColor:css(col),borderWidth:2.6,borderDash:y===latest?[]:[2,5],borderCapStyle:'round',
         pointRadius:W?(sm?0:3):4,pointHoverRadius:6,tension:sm?0.35:0,cubicInterpolationMode:sm?'monotone':'default',spanGaps:false});
     }));
-    const ch=new Chart($(id),{type:'line',data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    const ovc=$(ov);ovc.style.display=W?'':'none';
+    const sticky={id:'stickyY',afterRender(c){ if(!W||!c.canvas.width||!c.canvas.clientWidth||!c.chartArea||c.chartArea.left<1)return; const a=c.chartArea,k=c.canvas.width/c.canvas.clientWidth,w=Math.ceil(a.left*k);
+      ovc.width=w;ovc.height=c.canvas.height;ovc.style.width=a.left+'px';ovc.style.height=c.canvas.clientHeight+'px';
+      ovc.getContext('2d').drawImage(c.canvas,0,0,w,c.canvas.height,0,0,w,c.canvas.height);}};
+    const ch=new Chart($(id),{type:'line',plugins:[sticky],data:{labels,datasets:sets},options:{animation:false,responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       scales:{y:{min:0,ticks:{callback:v=>(v*100).toFixed(0)+'%',color:css('--mute')},grid:{color:css('--line')},title:{display:true,text:'% of early graduates'+(sm?' (4-week average)':''),color:css('--mute')}},
-              x:{ticks:{color:css('--mute'),maxRotation:0,autoSkip:false},grid:{color:css('--line'),display:W},title:{display:true,text:'Go-live '+(W?'week':'month'),color:css('--mute')}}},
+              x:{ticks:{color:css('--mute'),maxRotation:0,autoSkip:true},grid:{color:css('--line'),display:W},title:{display:true,text:'Go-live '+(W?'week':'month'),color:css('--mute')}}},
       plugins:{legend:{display:false},tooltip:{itemSort:(a,b)=>b.parsed.y-a.parsed.y,callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
     // legend lives outside the scrolling area so it stays visible
     const box=$(lg);box.innerHTML='';
@@ -166,8 +171,8 @@ function draw(){
       b.onclick=()=>{ch.setDatasetVisibility(i,!ch.isDatasetVisible(i));b.classList.toggle('off',!ch.isDatasetVisible(i));ch.update()};box.appendChild(b)});
     return ch;
   };
-  charts=[mk('c1','lg1',[['% became hits (added)','added','--m-added'],['% handed over','handed','--m-handed']]),
-          mk('c2','lg2',METS.filter(m=>mets.includes(m[0])).map(([k,n,c])=>[n,k,c]))];
+  charts=[mk('c1','lg1','o1',[['% became hits (added)','added','--m-added'],['% handed over','handed','--m-handed']]),
+          mk('c2','lg2','o2',METS.filter(m=>mets.includes(m[0])).map(([k,n,c])=>[n,k,c]))];
 }
 fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
   D=d;const years=Object.keys(D.years).sort();
