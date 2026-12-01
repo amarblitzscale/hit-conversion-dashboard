@@ -51,7 +51,7 @@ tr.part td:nth-child(2)::after{content:" *";color:var(--m-10)}
   <div class="kpis" id="kpis"></div>
 
   <div class="card"><h3>Early graduates who became hits: added vs handed over</h3><p>Share of each go-live cohort's early graduates, lifetime to date.</p><div class="cv"><canvas id="c1"></canvas></div></div>
-  <div class="card"><h3>Early graduates who became hits within N weeks of go-live</h3><p>Within 3, 5, 7, 10 and 12 weeks, plus lifetime (ever added as a hit). Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="cv"><canvas id="c2"></canvas></div></div>
+  <div class="card"><h3>When early graduates became hits: weeks from go-live to first hit</h3><p>Non-overlapping buckets (0–3, 4–5, 6–7, 8–10, 11+ weeks) plus the lifetime total, as % of the cohort’s early graduates. Click a legend entry to hide or show a line.</p><div class="grp" style="margin-bottom:8px"><span>Show</span><div class="seg yrs" id="mets"></div></div><div class="cv"><canvas id="c2"></canvas></div></div>
 
   <h2 id="th"></h2>
   <div class="tw"><table id="tbl"></table></div>
@@ -63,16 +63,29 @@ const $=id=>document.getElementById(id);
 const pct=(n,d)=>d?n/d:null, fmt=v=>v==null?'—':(v*100).toFixed(1)+'%';
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DASH={0:[],1:[7,4],2:[2,3]};           // line style per selected year (first selected = solid)
-let D,view='week',sel=[],charts=[],mets=['3','5','7','10','12','life'];
-const METS=[['3','≤ 3 wks','--m-3'],['5','≤ 5 wks','--m-5'],['7','≤ 7 wks','--m-7'],['10','≤ 10 wks','--m-10'],['12','≤ 12 wks','--m-12'],['life','Lifetime','--m-life']];
+let D,view='week',sel=[],charts=[],mets=['b0','b1','b2','b3','b4','life'];
+// Non-overlapping buckets of "weeks from go-live to first hit". lo/hi are cumulative windows from data.json; hi=null means "after lo".
+const BUCKETS=[{k:'b0',name:'0–3 wks',lo:null,hi:3,col:'--m-3'},{k:'b1',name:'4–5 wks',lo:3,hi:5,col:'--m-5'},{k:'b2',name:'6–7 wks',lo:5,hi:7,col:'--m-7'},
+  {k:'b3',name:'8–10 wks',lo:7,hi:10,col:'--m-10'},{k:'b4',name:'11+ wks',lo:10,hi:null,col:'--m-12'}];
+const METS=[...BUCKETS.map(b=>[b.k,b.name,b.col]),['life','Lifetime (total)','--m-life']];
+const bcount=(w,b)=>(b.hi?w.w[b.hi]:w.added)-(b.lo?w.w[b.lo]:0);
+const bmature=(w,b)=>w.mature[b.hi||b.lo];
 try{const s=JSON.parse(localStorage.getItem('sel')||'null');if(Array.isArray(s))sel=s}catch{}
 
 function rows(y){
   const Y=D.years[y],W=view==='week';
-  if(W) return Y.weeks.map(w=>({k:w.week,label:'W'+w.week,grads:w.grads,added:w.added,handed:w.handed,w:w.w,
-     p:{added:pct(w.added,w.grads),handed:pct(w.handed,w.grads),life:pct(w.added,w.grads),...Object.fromEntries(D.ns.map(n=>[n,w.mature[n]?pct(w.w[n],w.grads):null]))},partial:false}));
-  return Y.months.map(m=>({k:m.month,label:m.label,grads:m.grads,added:m.added,handed:m.handed,w:m.w,
-     p:{added:pct(m.added,m.grads),handed:pct(m.handed,m.grads),life:pct(m.added,m.grads),...Object.fromEntries(D.ns.map(n=>[n,pct(m.wm[n],m.gm[n])]))},partial:!D.ns.every(n=>m.complete[n])}));
+  const build=(label,k,ws)=>{
+    const grads=ws.reduce((t,w)=>t+w.grads,0),added=ws.reduce((t,w)=>t+w.added,0),handed=ws.reduce((t,w)=>t+w.handed,0);
+    const r={k,label,grads,added,handed,partial:false,n:{life:added},p:{added:pct(added,grads),handed:pct(handed,grads),life:pct(added,grads)}};
+    for(const b of BUCKETS){ // only weeks whose window for this bucket has closed
+      const m=ws.filter(w=>bmature(w,b)),g=m.reduce((t,w)=>t+w.grads,0);
+      r.n[b.k]=m.reduce((t,w)=>t+bcount(w,b),0);r.p[b.k]=g?r.n[b.k]/g:null;
+      if(m.length<ws.length)r.partial=true;
+    }
+    return r;
+  };
+  if(W) return Y.weeks.map(w=>build('W'+w.week,w.week,[w]));
+  return Y.months.map(m=>build(m.label,m.month,Y.weeks.filter(w=>w.month===m.month)));
 }
 function draw(){
   const W=view==='week';
@@ -87,18 +100,18 @@ function draw(){
 
   // table
   $('th').textContent=(W?'Weekly table':'Monthly roll-up');
-  const head=['Go-live '+(W?'week':'month')].concat(['Early grads','Hits added (lifetime)','Handed over'],D.ns.map(n=>'≤ '+n+' wks'));
+  const head=['Go-live '+(W?'week':'month'),'Early grads',...BUCKETS.map(b=>b.name),'Lifetime (hits added)','Handed over'];
   let h='<thead><tr>'+(multi?'<th>Year</th>':'')+head.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>';
   const cellN=(n,p)=>p==null?'<td class="na">—</td>':`<td>${n} <small>(${fmt(p)})</small></td>`;
   for(const y of yrs){
     for(const r of data[y]){
-      h+=`<tr class="${r.partial?'part':''}">${multi?`<td>${y}</td>`:''}<td>${r.label}</td><td>${r.grads}</td>${cellN(r.added,r.p.added)}${cellN(r.handed,r.p.handed)}`+
-        D.ns.map(n=>cellN(r.w[n],r.p[n])).join('')+'</tr>';
+      h+=`<tr class="${r.partial?'part':''}">${multi?`<td>${y}</td>`:''}<td>${r.label}</td><td>${r.grads}</td>`+
+        BUCKETS.map(b=>cellN(r.n[b.k],r.p[b.k])).join('')+cellN(r.added,r.p.added)+cellN(r.handed,r.p.handed)+'</tr>';
     }
   }
   $('tbl').innerHTML=h+'</tbody>';
   const mh=D.maxHit;
-  $('note').innerHTML='“≤ N wks” = first hit week no later than go-live week + N; shown only once that window has closed (hit data runs through '+mh.year+' week '+mh.week+')'+(W?'':'. In months marked * the within-N figures cover the mature weeks only, while counts include all weeks')+'. Hit weeks can cross a year boundary. Months group ISO weeks by the month containing their Thursday. '+(sel.includes('2025')?'2025 cohorts use the P&L definition only (the auto_ts_sellers flag applies from cohort 202634). ':'')+'Early graduate and lifetime figures for recent cohorts can still rise.';
+  $('note').innerHTML='Buckets are the weeks from go-live to first hit (0–3, 4–5, 6–7, 8–10, 11+), each as a % of the cohort’s early graduates; they add up to Lifetime. A bucket is shown only once its window has closed (hit data runs through '+mh.year+' week '+mh.week+')'+(W?'':'. In months marked * a bucket covers only the weeks whose window has closed, while the other columns include all weeks')+'. Hit weeks can cross a year boundary. Months group ISO weeks by the month containing their Thursday. '+(sel.includes('2025')?'2025 cohorts use the P&L definition only (the auto_ts_sellers flag applies from cohort 202634). ':'')+'Recent cohorts can still add hits.';
 
   // charts
   charts.forEach(c=>c.destroy());
@@ -115,7 +128,7 @@ function draw(){
       plugins:{legend:{position:'bottom',labels:{color:css('--ink'),usePointStyle:false,boxWidth:26}},tooltip:{itemSort:(a,b)=>b.parsed.y-a.parsed.y,callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
   };
   charts=[mk('c1',[['% became hits (added)','added','--m-added'],['% handed over','handed','--m-handed']]),
-          mk('c2',METS.filter(m=>mets.includes(m[0])).map(([k,n,c])=>[n,isNaN(k)?k:+k,c]))];
+          mk('c2',METS.filter(m=>mets.includes(m[0])).map(([k,n,c])=>[n,k,c]))];
 }
 fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
   D=d;const years=Object.keys(D.years).sort();
